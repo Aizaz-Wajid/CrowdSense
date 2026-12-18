@@ -27,6 +27,7 @@ interface TrackState {
   firstSeenMs: number;
   lastSeenMs: number;
   misses: number;
+  exprHistory: ExpressionClass[];
 }
 
 export interface CachedDetection {
@@ -65,6 +66,7 @@ function mapFaceApiExpression(
   let browHeight = 0.29;
   let innerBrowGap = 0.30;
   let lipToNose = 0.22;
+  let eyeOpenness = 0.10;
 
   if (pts && pts.length >= 68) {
     const leftEye = pts[36];
@@ -84,6 +86,12 @@ function mapFaceApiExpression(
     browHeight = ((leftEyeTopY - leftBrowY) + (rightEyeTopY - rightBrowY)) / (2 * eyeDist);
     innerBrowGap = Math.abs(pts[22].x - pts[21].x) / eyeDist;
     lipToNose = (pts[51].y - pts[33].y) / eyeDist;
+    eyeOpenness =
+      (Math.abs(pts[41].y - pts[37].y) +
+        Math.abs(pts[40].y - pts[38].y) +
+        Math.abs(pts[47].y - pts[43].y) +
+        Math.abs(pts[46].y - pts[44].y)) /
+      (4 * eyeDist);
   }
 
   const isSmiling = expressions.happy > 0.22 && mouthDroop < -0.012;
@@ -98,8 +106,13 @@ function mapFaceApiExpression(
       ? Math.min(0.35, (browHeight < 0.24 ? (0.24 - browHeight) * 3.2 : 0) + (innerBrowGap < 0.25 ? (0.25 - innerBrowGap) * 2.5 : 0))
       : 0;
   const surprisedGeom =
-    mouthOpen > 0.17 || browHeight > 0.36
-      ? Math.min(0.38, Math.max(0, mouthOpen - 0.15) * 1.8 + Math.max(0, browHeight - 0.34) * 2.2)
+    mouthOpen > 0.11 || browHeight > 0.33 || eyeOpenness > 0.135
+      ? Math.min(
+          0.65,
+          Math.max(0, mouthOpen - 0.10) * 2.2 +
+            Math.max(0, browHeight - 0.32) * 2.6 +
+            Math.max(0, eyeOpenness - 0.13) * 3.5
+        )
       : 0;
   const fearGeom =
     !isSmiling && browHeight > 0.33 && mouthOpen > 0.07 && mouthOpen < 0.26
@@ -113,8 +126,8 @@ function mapFaceApiExpression(
   // Calibrated scores counteracting face-api's Neutral bias and under-predicted minority classes
   const scores: [ExpressionClass, number][] = [
     ['Happy', expressions.happy * 1.15 + happyGeom],
-    ['Neutral', expressions.neutral * 0.78],
-    ['Surprised', expressions.surprised * 1.45 + surprisedGeom],
+    ['Neutral', expressions.neutral * 0.74],
+    ['Surprised', expressions.surprised * 1.65 + surprisedGeom],
     ['Sad', expressions.sad * 2.2 + sadGeom],
     ['Angry', expressions.angry * 2.6 + angryGeom],
     ['Fear', expressions.fearful * 2.8 + fearGeom],
@@ -128,7 +141,7 @@ function mapFaceApiExpression(
   if (bestExpr === 'Neutral' && !isSmiling) {
     const neutralScore = scores[0][1];
     const runnerUp = scores[1];
-    if (runnerUp && runnerUp[1] >= neutralScore * 0.72 && runnerUp[1] >= 0.28) {
+    if (runnerUp && runnerUp[1] >= neutralScore * 0.62 && runnerUp[1] >= 0.22) {
       return {
         expression: runnerUp[0],
         confidence: Number(Math.max(0.55, Math.min(0.95, runnerUp[1])).toFixed(2)),
@@ -445,7 +458,18 @@ export class RealVideoFacePipeline {
       tr.yaw = det.yaw;
       tr.pitch = det.pitch;
       tr.facingScreen = det.facingScreen;
-      tr.expression = det.expression;
+      tr.exprHistory = [...tr.exprHistory.slice(-2), det.expression];
+      const counts = new Map<ExpressionClass, number>();
+      tr.exprHistory.forEach((e) => counts.set(e, (counts.get(e) ?? 0) + 1));
+      let smoothed = det.expression;
+      let maxCount = 0;
+      counts.forEach((c, e) => {
+        if (c > maxCount || (c === maxCount && e !== 'Neutral')) {
+          maxCount = c;
+          smoothed = e;
+        }
+      });
+      tr.expression = smoothed;
       tr.exprConfidence = det.exprConfidence;
       tr.lastSeenMs = nowMs;
       tr.misses = 0;
@@ -471,6 +495,7 @@ export class RealVideoFacePipeline {
         firstSeenMs: nowMs,
         lastSeenMs: nowMs,
         misses: 0,
+        exprHistory: [det.expression],
       });
     }
 
