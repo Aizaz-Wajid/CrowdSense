@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Calendar, Clock, Download, FileText, PlusCircle } from 'lucide-react';
+import { Calendar, Clock, Download, FileText, PlusCircle, Trash2 } from 'lucide-react';
 import { SessionRecord } from '../types/crowdsense';
 import { CONTEXT_CONFIGS, EXPRESSION_COLORS } from '../utils/simulator';
 import { SurfaceCard } from './MotionPrimitives';
@@ -16,11 +16,13 @@ import { SurfaceCard } from './MotionPrimitives';
 interface SessionReportsViewProps {
   sessions: SessionRecord[];
   onSaveLiveSnapshot: () => void;
+  onDeleteSession: (id: string) => void;
 }
 
 export const SessionReportsView: React.FC<SessionReportsViewProps> = ({
   sessions,
   onSaveLiveSnapshot,
+  onDeleteSession,
 }) => {
   const [selectedId, setSelectedId] = useState<string>(sessions[0]?.id ?? '');
 
@@ -67,45 +69,69 @@ export const SessionReportsView: React.FC<SessionReportsViewProps> = ({
         </button>
       </SurfaceCard>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Session List */}
-        <div className="lg:col-span-4 space-y-2.5">
-          {sessions.map((s) => {
-            const active = s.id === selected?.id;
-            const cfg = CONTEXT_CONFIGS[s.context];
-            return (
-              <button
-                key={s.id}
-                onClick={() => setSelectedId(s.id)}
-                className={`w-full text-left rounded-xl p-3.5 border transition-colors ${
-                  active
-                    ? 'bg-[#141B2B] border-cyan-500/40'
-                    : 'panel hover:border-white/[0.15]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-cyan-400">
-                    {cfg.shortName}
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-500">
-                    {s.id}
-                  </span>
+      {sessions.length === 0 ? (
+        <SurfaceCard className="p-10 text-center space-y-2">
+          <p className="text-sm font-medium text-slate-200">
+            No session reports yet
+          </p>
+          <p className="text-xs text-slate-400">
+            Click <strong>Start Session</strong> in the top bar, then{' '}
+            <strong>End Session</strong> to generate a report, or click{' '}
+            <strong>Save Quick Snapshot</strong> above.
+          </p>
+        </SurfaceCard>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Session List */}
+          <div className="lg:col-span-4 space-y-2.5">
+            {sessions.map((s) => {
+              const active = s.id === selected?.id;
+              const cfg = CONTEXT_CONFIGS[s.context];
+              return (
+                <div
+                  key={s.id}
+                  onClick={() => setSelectedId(s.id)}
+                  className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#141B2B] border-cyan-500/40'
+                      : 'panel hover:border-white/[0.15]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-medium text-cyan-400">
+                      {cfg.shortName}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] text-slate-500">
+                        {s.id}
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteSession(s.id);
+                        }}
+                        title="Delete report"
+                        className="text-slate-500 hover:text-rose-400 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <h4 className="mt-1 text-sm font-medium text-white">{s.title}</h4>
+                  <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-400">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-3 h-3" />
+                      {s.startedAt.slice(0, 16)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {s.durationMinutes}m
+                    </span>
+                  </div>
                 </div>
-                <h4 className="mt-1 text-sm font-medium text-white">{s.title}</h4>
-                <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {s.startedAt.slice(0, 16)}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {s.durationMinutes}m
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
 
         {/* Selected Report */}
         {selected && (
@@ -258,7 +284,8 @@ export const SessionReportsView: React.FC<SessionReportsViewProps> = ({
             </div>
           </SurfaceCard>
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

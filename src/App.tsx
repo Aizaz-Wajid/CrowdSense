@@ -20,7 +20,6 @@ import {
 import {
   CONTEXT_CONFIGS,
   CrowdSimulator,
-  SAMPLE_SESSIONS,
 } from './utils/simulator';
 
 const API_BASE = 'http://localhost:8000';
@@ -90,7 +89,7 @@ export default function App() {
       message: 'CrowdSense ready. Click "Start Session" to record a session report.',
     },
   ]);
-  const [sessions, setSessions] = useState<SessionRecord[]>(SAMPLE_SESSIONS);
+  const [sessions, setSessions] = useState<SessionRecord[]>([]);
 
   const recordSessionTick = React.useCallback(
     (nextFrame: TelemetryFrame, point: MoodTrendPoint) => {
@@ -463,6 +462,9 @@ export default function App() {
           <SessionReportsView
             sessions={sessions}
             onSaveLiveSnapshot={handleSaveLiveSnapshot}
+            onDeleteSession={(id) =>
+              setSessions((prev) => prev.filter((s) => s.id !== id))
+            }
           />
         )}
 
