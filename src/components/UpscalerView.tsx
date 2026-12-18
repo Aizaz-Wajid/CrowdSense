@@ -85,11 +85,11 @@ export const UpscalerView: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Simple Header */}
+      {/* Header */}
       <SurfaceCard className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white">Image Upscaler</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-sm font-semibold text-slate-900">Image Upscaler</h2>
+          <p className="text-xs text-slate-500">
             Upload a blurry or low-resolution photo to sharpen and enlarge it (2× or 4×).
           </p>
         </div>
@@ -99,13 +99,13 @@ export const UpscalerView: React.FC = () => {
               setSourceUrl(generateLowResSampleDataUrl());
               setResult(null);
             }}
-            className="px-3 py-1.5 rounded-md bg-[#141B2B] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-slate-200 transition-colors"
+            className="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors"
           >
             Try Sample
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white text-xs font-medium shadow-sm transition-all"
           >
             <ImagePlus className="w-3.5 h-3.5" />
             <span>Upload Image</span>
@@ -121,29 +121,29 @@ export const UpscalerView: React.FC = () => {
       </SurfaceCard>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Simple Controls */}
+        {/* Controls */}
         <SurfaceCard className="lg:col-span-4 p-5 space-y-5 h-fit">
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-semibold text-slate-700">
               Mode
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => setMethod('esrgan')}
-                className={`py-2 px-3 rounded-md text-xs font-medium border transition-colors ${
+                className={`py-2 px-3 rounded-lg text-xs font-medium border transition-colors ${
                   method === 'esrgan'
-                    ? 'bg-white/[0.1] border-white/[0.2] text-white'
-                    : 'bg-[#080B12] border-white/[0.06] text-slate-400 hover:text-slate-200'
+                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
                 }`}
               >
                 AI Enhance
               </button>
               <button
                 onClick={() => setMethod('lanczos-clahe')}
-                className={`py-2 px-3 rounded-md text-xs font-medium border transition-colors ${
+                className={`py-2 px-3 rounded-lg text-xs font-medium border transition-colors ${
                   method === 'lanczos-clahe'
-                    ? 'bg-white/[0.1] border-white/[0.2] text-white'
-                    : 'bg-[#080B12] border-white/[0.06] text-slate-400 hover:text-slate-200'
+                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
                 }`}
               >
                 Fast Sharpen
@@ -152,7 +152,7 @@ export const UpscalerView: React.FC = () => {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-medium text-slate-300">
+            <label className="block text-xs font-semibold text-slate-700">
               Size Multiplier
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -160,10 +160,10 @@ export const UpscalerView: React.FC = () => {
                 <button
                   key={s}
                   onClick={() => setScale(s)}
-                  className={`py-2 rounded-md text-xs font-mono font-medium border transition-colors ${
+                  className={`py-2 rounded-lg text-xs font-mono font-medium border transition-colors ${
                     scale === s
-                      ? 'bg-white/[0.1] border-white/[0.2] text-white'
-                      : 'bg-[#080B12] border-white/[0.06] text-slate-400 hover:text-slate-200'
+                      ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {s}× ({sourceDims.w * s}×{sourceDims.h * s})
@@ -172,20 +172,22 @@ export const UpscalerView: React.FC = () => {
             </div>
           </div>
 
-          <label className="flex items-center justify-between p-3 rounded-md bg-[#080B12] border border-white/[0.06] cursor-pointer">
-            <span className="text-xs text-slate-200">Auto-enhance lighting</span>
+          <label className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/80 cursor-pointer">
+            <span className="text-xs font-medium text-slate-700">
+              Auto-enhance lighting
+            </span>
             <input
               type="checkbox"
               checked={enhanceLighting}
               onChange={(e) => setEnhanceLighting(e.target.checked)}
-              className="accent-cyan-400 w-4 h-4"
+              className="accent-indigo-600 w-4 h-4"
             />
           </label>
 
           <button
             onClick={handleUpscale}
             disabled={isProcessing}
-            className="w-full py-2.5 rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-2.5 rounded-lg bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 disabled:opacity-50 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-all"
           >
             <Wand2 className="w-4 h-4" />
             <span>
@@ -194,7 +196,7 @@ export const UpscalerView: React.FC = () => {
           </button>
 
           {error && (
-            <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-md p-2.5">
+            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
               {error}
             </p>
           )}
@@ -203,13 +205,13 @@ export const UpscalerView: React.FC = () => {
         {/* Before / After Comparison */}
         <SurfaceCard className="lg:col-span-8 p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-300">
+            <span className="text-xs font-semibold text-slate-700">
               Before / After Preview
             </span>
             {result && (
               <button
                 onClick={handleDownload}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141B2B] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-slate-200 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download PNG</span>
@@ -217,7 +219,7 @@ export const UpscalerView: React.FC = () => {
             )}
           </div>
 
-          <div className="relative w-full aspect-video bg-[#080B12] rounded-lg border border-white/[0.08] overflow-hidden flex items-center justify-center select-none">
+          <div className="relative w-full aspect-video bg-slate-900 rounded-lg border border-slate-200 overflow-hidden flex items-center justify-center select-none">
             <img
               src={result ? result.dataUrl : sourceUrl}
               alt="Enhanced"
@@ -240,16 +242,16 @@ export const UpscalerView: React.FC = () => {
 
             {result && (
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-cyan-400 pointer-events-none"
+                className="absolute top-0 bottom-0 w-0.5 bg-white shadow pointer-events-none"
                 style={{ left: `${splitPct}%` }}
               />
             )}
 
-            <span className="absolute top-3 left-3 px-2 py-0.5 rounded bg-[#080B12]/80 text-[10px] font-mono text-slate-300">
+            <span className="absolute top-3 left-3 px-2 py-0.5 rounded bg-slate-900/80 text-[10px] font-mono text-slate-200">
               Original ({sourceDims.w}×{sourceDims.h})
             </span>
             {result && (
-              <span className="absolute top-3 right-3 px-2 py-0.5 rounded bg-[#080B12]/80 text-[10px] font-mono text-cyan-300">
+              <span className="absolute top-3 right-3 px-2 py-0.5 rounded bg-indigo-600/90 text-[10px] font-mono text-white">
                 Enhanced ({result.width}×{result.height})
               </span>
             )}
@@ -257,16 +259,16 @@ export const UpscalerView: React.FC = () => {
 
           {result && (
             <div className="flex items-center gap-3">
-              <span className="text-[11px] text-slate-400">Original</span>
+              <span className="text-[11px] font-medium text-slate-500">Original</span>
               <input
                 type="range"
                 min={0}
                 max={100}
                 value={splitPct}
                 onChange={(e) => setSplitPct(Number(e.target.value))}
-                className="flex-1 accent-cyan-400"
+                className="flex-1 accent-indigo-600"
               />
-              <span className="text-[11px] text-slate-400">Enhanced</span>
+              <span className="text-[11px] font-medium text-slate-500">Enhanced</span>
             </div>
           )}
         </SurfaceCard>

@@ -412,7 +412,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080B12] text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-[#F6F8FC] text-slate-900 flex flex-col">
       <TopBar
         context={context}
         onContextChange={handleContextChange}

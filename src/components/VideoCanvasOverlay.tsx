@@ -324,17 +324,17 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
   return (
     <div className="rounded-xl panel overflow-hidden flex flex-col">
       {/* Simple Video Header */}
-      <div className="px-4 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 bg-[#0B101B]">
-        <span className="text-xs font-medium text-slate-200">{cfg.cameraLabel}</span>
+      <div className="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-white">
+        <span className="text-xs font-semibold text-slate-800">{cfg.cameraLabel}</span>
 
         {/* Source Mode Selector */}
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 bg-slate-100/80 p-0.5 rounded-lg">
           <button
             onClick={() => onSourceModeChange('demo')}
             className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'demo'
-                ? 'bg-white/[0.1] text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Demo
@@ -343,8 +343,8 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
             onClick={handleLoadVivaDemo}
             className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'video' && videoUrl === '/viva-demo.mp4'
-                ? 'bg-emerald-500/15 text-emerald-300'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-emerald-50 text-emerald-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Sample Clip
@@ -353,8 +353,8 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
             onClick={() => onSourceModeChange('webcam')}
             className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'webcam'
-                ? 'bg-white/[0.1] text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Webcam
@@ -363,8 +363,8 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
             onClick={() => fileInputRef.current?.click()}
             className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'video' && videoUrl !== '/viva-demo.mp4'
-                ? 'bg-white/[0.1] text-white'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             Upload
@@ -425,22 +425,22 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
       </div>
 
       {/* Overlay Controls Bar */}
-      <div className="px-4 py-2.5 bg-[#0B101B] border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+      <div className="px-4 py-2.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             Happy
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-cyan-400" />
+            <span className="w-2 h-2 rounded-full bg-cyan-500" />
             Neutral
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
             Sad
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-rose-400" />
+            <span className="w-2 h-2 rounded-full bg-rose-500" />
             Alert
           </span>
         </div>
@@ -450,8 +450,8 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
             onClick={onToggleHeadPose}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
               showHeadPose
-                ? 'bg-white/[0.1] text-white border-white/[0.15]'
-                : 'text-slate-400 border-white/[0.08] hover:text-slate-200'
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                : 'bg-white text-slate-600 border-slate-200 hover:text-slate-900'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -462,8 +462,8 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
             onClick={onTogglePrivacyBlur}
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
               privacyBlur
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'text-slate-400 border-white/[0.08] hover:text-slate-200'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-white text-slate-600 border-slate-200 hover:text-slate-900'
             }`}
           >
             {privacyBlur ? (
