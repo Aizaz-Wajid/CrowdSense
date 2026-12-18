@@ -56,21 +56,57 @@ export interface CachedVideoIndex {
 }
 
 function mapFaceApiExpression(
-  expressions: faceapi.FaceExpressions
+  expressions: faceapi.FaceExpressions,
+  pts?: faceapi.Point[]
 ): { expression: ExpressionClass; confidence: number } {
-  const entries: [ExpressionClass, number][] = [
-    ['Happy', expressions.happy],
-    ['Neutral', expressions.neutral],
-    ['Surprised', expressions.surprised],
-    ['Sad', expressions.sad],
-    ['Angry', expressions.angry],
-    ['Fear', expressions.fearful],
-    ['Disgust', expressions.disgusted],
+  // Geometric mouth-corner droop cue from 68 landmarks (scale-normalized by eye distance)
+  let mouthDroop = 0;
+  if (pts && pts.length >= 58) {
+    const leftEye = pts[36];
+    const rightEye = pts[45];
+    const eyeDist = Math.max(4, Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y));
+    const cornerAvgY = (pts[48].y + pts[54].y) / 2;
+    const lipMidY = (pts[51].y + pts[57].y) / 2;
+    // Positive value => mouth corners sit lower than lip center (frown/sad)
+    mouthDroop = (cornerAvgY - lipMidY) / eyeDist;
+  }
+
+  // Calibrate face-api probabilities to counter its strong Neutral baseline bias
+  const isSmiling = expressions.happy > 0.25 && mouthDroop < -0.015;
+  const sadGeomBoost =
+    !isSmiling && mouthDroop > 0.02 ? Math.min(0.35, (mouthDroop - 0.02) * 4.5) : 0;
+
+  const scores: [ExpressionClass, number][] = [
+    ['Happy', expressions.happy * 1.15],
+    ['Neutral', expressions.neutral * 0.82],
+    ['Surprised', expressions.surprised * 1.35],
+    ['Sad', expressions.sad * 2.15 + sadGeomBoost],
+    ['Angry', expressions.angry * 1.4],
+    ['Fear', expressions.fearful * 1.4],
+    ['Disgust', expressions.disgusted * 1.4],
   ];
-  entries.sort((a, b) => b[1] - a[1]);
+
+  scores.sort((a, b) => b[1] - a[1]);
+  const [bestExpr, bestScore] = scores[0];
+
+  // If Sad is close behind Neutral and mouth corners droop, prefer Sad
+  const neutralScore = scores.find((s) => s[0] === 'Neutral')?.[1] ?? 0;
+  const sadScore = scores.find((s) => s[0] === 'Sad')?.[1] ?? 0;
+  if (
+    bestExpr === 'Neutral' &&
+    !isSmiling &&
+    (expressions.sad >= 0.14 || (expressions.sad >= 0.08 && mouthDroop > 0.035)) &&
+    sadScore >= neutralScore * 0.72
+  ) {
+    return {
+      expression: 'Sad',
+      confidence: Number(Math.max(0.56, Math.min(0.95, sadScore)).toFixed(2)),
+    };
+  }
+
   return {
-    expression: entries[0][0],
-    confidence: Number(Math.max(0.5, Math.min(0.99, entries[0][1])).toFixed(2)),
+    expression: bestExpr,
+    confidence: Number(Math.max(0.52, Math.min(0.99, bestScore)).toFixed(2)),
   };
 }
 
@@ -214,7 +250,7 @@ export class RealVideoFacePipeline {
     for (const r of fullResults) {
       const b = r.detection.box;
       const pose = estimatePoseFrom68Landmarks(r.landmarks.positions);
-      const expr = mapFaceApiExpression(r.expressions);
+      const expr = mapFaceApiExpression(r.expressions, r.landmarks.positions);
       allDets.push({
         x: Math.max(0, b.x / vw),
         y: Math.max(0, b.y / vh),
@@ -253,7 +289,7 @@ export class RealVideoFacePipeline {
       for (const r of tileRes) {
         const b = r.detection.box;
         const pose = estimatePoseFrom68Landmarks(r.landmarks.positions);
-        const expr = mapFaceApiExpression(r.expressions);
+        const expr = mapFaceApiExpression(r.expressions, r.landmarks.positions);
         allDets.push({
           x: Math.max(0, (ox + b.x) / vw),
           y: Math.max(0, (oy + b.y) / vh),
@@ -330,7 +366,7 @@ export class RealVideoFacePipeline {
       detections = results.map((r) => {
         const b = r.detection.box;
         const pose = estimatePoseFrom68Landmarks(r.landmarks.positions);
-        const expr = mapFaceApiExpression(r.expressions);
+        const expr = mapFaceApiExpression(r.expressions, r.landmarks.positions);
         return {
           x: Math.max(0, b.x / vw),
           y: Math.max(0, b.y / vh),

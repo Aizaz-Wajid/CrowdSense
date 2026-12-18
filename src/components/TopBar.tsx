@@ -17,8 +17,6 @@ interface TopBarProps {
 const NAV_ITEMS: { id: NavTab; label: string }[] = [
   { id: 'live', label: 'Live' },
   { id: 'reports', label: 'Reports' },
-  { id: 'upscaler', label: 'Upscaler' },
-  { id: 'api', label: 'API' },
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({

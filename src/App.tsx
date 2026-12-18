@@ -5,8 +5,6 @@ import { VideoCanvasOverlay } from './components/VideoCanvasOverlay';
 import { AnalyticsPanel } from './components/AnalyticsPanel';
 import { LiveEventFeed } from './components/LiveEventFeed';
 import { SessionReportsView } from './components/SessionReportsView';
-import { ApiInspectorView } from './components/ApiInspectorView';
-import { UpscalerView } from './components/UpscalerView';
 import {
   AlertEvent,
   CameraSourceMode,
@@ -34,7 +32,6 @@ export default function App() {
   const [backendConnected, setBackendConnected] = useState<boolean>(false);
 
   const [privacyBlur, setPrivacyBlur] = useState<boolean>(false);
-  const [showHeatmap, setShowHeatmap] = useState<boolean>(false);
   const [showHeadPose, setShowHeadPose] = useState<boolean>(true);
 
   const simulatorRef = useRef<CrowdSimulator>(new CrowdSimulator('s4'));
@@ -287,8 +284,6 @@ export default function App() {
                   onRealTelemetry={handleRealTelemetry}
                   privacyBlur={privacyBlur}
                   onTogglePrivacyBlur={() => setPrivacyBlur((v) => !v)}
-                  showHeatmap={showHeatmap}
-                  onToggleHeatmap={() => setShowHeatmap((v) => !v)}
                   showHeadPose={showHeadPose}
                   onToggleHeadPose={() => setShowHeadPose((v) => !v)}
                 />
@@ -312,10 +307,6 @@ export default function App() {
             onSaveLiveSnapshot={handleSaveLiveSnapshot}
           />
         )}
-
-        {activeTab === 'api' && <ApiInspectorView latestFrame={frame} />}
-
-        {activeTab === 'upscaler' && <UpscalerView />}
       </main>
     </div>
   );

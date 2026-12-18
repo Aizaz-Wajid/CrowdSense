@@ -10,9 +10,9 @@ export type ExpressionClass =
 
 export type ProductContext = 's4' | 'marketing' | 'edusphere';
 
-export type CameraSourceMode = 'demo' | 'webcam' | 'video' | 'rtsp';
+export type CameraSourceMode = 'demo' | 'webcam' | 'video';
 
-export type NavTab = 'live' | 'reports' | 'api' | 'upscaler';
+export type NavTab = 'live' | 'reports';
 
 export interface HeadPose {
   /** Pitch in degrees (-45 to +45) */
