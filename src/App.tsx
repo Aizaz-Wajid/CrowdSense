@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
 import { TopBar } from './components/TopBar';
 import { KpiStrip } from './components/KpiStrip';
 import { VideoCanvasOverlay } from './components/VideoCanvasOverlay';
@@ -62,8 +61,7 @@ export default function App() {
       timestamp: new Date().toTimeString().slice(0, 8),
       severity: 'info',
       category: 'System',
-      message:
-        'CrowdSense telemetry initialized. Connecting to FastAPI WebSocket (local simulator fallback active).',
+      message: 'CrowdSense initialized with local simulator fallback.',
     },
   ]);
   const [sessions, setSessions] = useState<SessionRecord[]>(SAMPLE_SESSIONS);
@@ -79,9 +77,7 @@ export default function App() {
           });
         }
       })
-      .catch(() => {
-        // Backend offline; keep sample sessions
-      });
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -108,7 +104,7 @@ export default function App() {
           timestamp: new Date().toTimeString().slice(0, 8),
           severity: 'info',
           category: 'System',
-          message: 'Connected to live FastAPI WebSocket (Layer A/B pipeline active).',
+          message: 'Connected to live FastAPI WebSocket.',
         },
         ...prev.slice(0, 14),
       ]);
@@ -214,7 +210,7 @@ export default function App() {
         timestamp: new Date().toTimeString().slice(0, 8),
         severity: 'info',
         category: 'System',
-        message: `Switched deployment preset to ${CONTEXT_CONFIGS[nextCtx].name}.`,
+        message: `Switched preset to ${CONTEXT_CONFIGS[nextCtx].name}.`,
       },
       ...prev.slice(0, 14),
     ]);
@@ -250,8 +246,7 @@ export default function App() {
           100
       ),
       dominantExpression: 'Neutral',
-      notes:
-        'Captured from live dashboard session buffer. Aggregate metrics only; zero face images stored.',
+      notes: 'Captured from live dashboard session buffer.',
       trend: trend.slice(-10),
     };
 
@@ -261,12 +256,8 @@ export default function App() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newSession),
-    }).catch(() => {
-      // Offline fallback already saved in local state
-    });
+    }).catch(() => {});
   };
-
-  const cfg = CONTEXT_CONFIGS[context];
 
   return (
     <div className="min-h-screen bg-[#080B12] text-slate-100 flex flex-col">
@@ -281,66 +272,50 @@ export default function App() {
         backendConnected={backendConnected}
       />
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-        {/* Page Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-white/[0.06]">
-          <div className="pb-3">
-            <h1 className="text-lg sm:text-xl font-semibold text-white tracking-tight">
-              {cfg.name}
-            </h1>
-            <p className="text-xs text-slate-400 mt-0.5">{cfg.subtitle}</p>
-          </div>
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-medium text-emerald-300 mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Zero Face Storage · Privacy-First</span>
-          </div>
-        </div>
-
-        <div key={activeTab} className="animate-fade-in space-y-5">
-          {activeTab === 'live' && (
-            <>
-              <KpiStrip metrics={frame.metrics} context={context} />
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-                <div className="xl:col-span-8">
-                  <VideoCanvasOverlay
-                    frame={frame}
-                    zones={zones}
-                    context={context}
-                    sourceMode={sourceMode}
-                    onSourceModeChange={setSourceMode}
-                    onRealTelemetry={handleRealTelemetry}
-                    privacyBlur={privacyBlur}
-                    onTogglePrivacyBlur={() => setPrivacyBlur((v) => !v)}
-                    showHeatmap={showHeatmap}
-                    onToggleHeatmap={() => setShowHeatmap((v) => !v)}
-                    showHeadPose={showHeadPose}
-                    onToggleHeadPose={() => setShowHeadPose((v) => !v)}
-                  />
-                </div>
-                <div className="xl:col-span-4">
-                  <LiveEventFeed alerts={alerts} tracks={frame.tracks} />
-                </div>
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {activeTab === 'live' && (
+          <>
+            <KpiStrip metrics={frame.metrics} context={context} />
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+              <div className="xl:col-span-8">
+                <VideoCanvasOverlay
+                  frame={frame}
+                  zones={zones}
+                  context={context}
+                  sourceMode={sourceMode}
+                  onSourceModeChange={setSourceMode}
+                  onRealTelemetry={handleRealTelemetry}
+                  privacyBlur={privacyBlur}
+                  onTogglePrivacyBlur={() => setPrivacyBlur((v) => !v)}
+                  showHeatmap={showHeatmap}
+                  onToggleHeatmap={() => setShowHeatmap((v) => !v)}
+                  showHeadPose={showHeadPose}
+                  onToggleHeadPose={() => setShowHeadPose((v) => !v)}
+                />
               </div>
-              <AnalyticsPanel
-                trend={trend}
-                metrics={frame.metrics}
-                zones={zones}
-                context={context}
-              />
-            </>
-          )}
-
-          {activeTab === 'reports' && (
-            <SessionReportsView
-              sessions={sessions}
-              onSaveLiveSnapshot={handleSaveLiveSnapshot}
+              <div className="xl:col-span-4">
+                <LiveEventFeed alerts={alerts} tracks={frame.tracks} />
+              </div>
+            </div>
+            <AnalyticsPanel
+              trend={trend}
+              metrics={frame.metrics}
+              zones={zones}
+              context={context}
             />
-          )}
+          </>
+        )}
 
-          {activeTab === 'api' && <ApiInspectorView latestFrame={frame} />}
+        {activeTab === 'reports' && (
+          <SessionReportsView
+            sessions={sessions}
+            onSaveLiveSnapshot={handleSaveLiveSnapshot}
+          />
+        )}
 
-          {activeTab === 'upscaler' && <UpscalerView />}
-        </div>
+        {activeTab === 'api' && <ApiInspectorView latestFrame={frame} />}
+
+        {activeTab === 'upscaler' && <UpscalerView />}
       </main>
     </div>
   );

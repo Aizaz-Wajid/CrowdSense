@@ -472,61 +472,51 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
 
   return (
     <div className="rounded-xl panel overflow-hidden flex flex-col">
-      {/* Video Toolbar */}
-      <div className="px-4 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3 bg-[#0B101B]">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/25 text-rose-300 text-[10px] font-mono font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-            {isRealVision ? 'LIVE AI' : 'REC'}
-          </span>
-          <h2 className="text-xs font-semibold text-slate-200">{cfg.cameraLabel}</h2>
-        </div>
+      {/* Simple Video Header */}
+      <div className="px-4 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 bg-[#0B101B]">
+        <span className="text-xs font-medium text-slate-200">{cfg.cameraLabel}</span>
 
         {/* Source Mode Selector */}
-        <div className="flex flex-wrap items-center gap-0.5 bg-[#080B12] p-0.5 rounded-lg border border-white/[0.08]">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             onClick={() => onSourceModeChange('demo')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'demo'
-                ? 'bg-[#1A2235] text-white'
+                ? 'bg-white/[0.1] text-white'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <MonitorPlay className="w-3.5 h-3.5" />
-            <span>Demo</span>
+            Demo
           </button>
           <button
             onClick={handleLoadVivaDemo}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'video' && videoUrl === '/viva-demo.mp4'
                 ? 'bg-emerald-500/15 text-emerald-300'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Sample Clip</span>
+            Sample Clip
           </button>
           <button
             onClick={() => onSourceModeChange('webcam')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'webcam'
-                ? 'bg-[#1A2235] text-white'
+                ? 'bg-white/[0.1] text-white'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Camera className="w-3.5 h-3.5" />
-            <span>Webcam</span>
+            Webcam
           </button>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'video' && videoUrl !== '/viva-demo.mp4'
-                ? 'bg-[#1A2235] text-white'
+                ? 'bg-white/[0.1] text-white'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Upload</span>
+            Upload
           </button>
           <input
             ref={fileInputRef}
@@ -537,14 +527,13 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
           />
           <button
             onClick={() => onSourceModeChange('rtsp')}
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+            className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
               sourceMode === 'rtsp'
-                ? 'bg-[#1A2235] text-white'
+                ? 'bg-white/[0.1] text-white'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Radio className="w-3.5 h-3.5" />
-            <span>RTSP</span>
+            RTSP
           </button>
         </div>
       </div>
@@ -603,30 +592,13 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
           className="relative z-10 w-full h-full pointer-events-none"
         />
 
-        {/* Top-Left Pipeline Status Pill */}
-        <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 pointer-events-none">
-          <span className="px-2.5 py-1 rounded-md bg-[#080B12]/85 border border-white/[0.1] font-mono text-[10px] text-slate-200 backdrop-blur-sm">
-            {isRealVision
-              ? preindexProgress !== null
-                ? `Indexing CNN… ${preindexProgress}%`
-                : usingCache
-                ? 'Indexed 30 FPS · FER CNN'
-                : modelLoading
-                ? 'Loading Vision Models…'
-                : 'Real Vision · MobileNet + FER'
-              : 'YOLOv8-Face + ByteTrack'}
-          </span>
-          {privacyBlur && (
-            <span className="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 font-mono text-[10px] text-emerald-300 backdrop-blur-sm">
-              PRIVACY BLUR
-            </span>
-          )}
-        </div>
-
-        {/* Bottom-Right FPS & Latency Readout */}
-        <div className="absolute bottom-3 right-3 z-20 px-2.5 py-1 rounded-md bg-[#080B12]/85 border border-white/[0.1] font-mono text-[11px] text-slate-200 tabular-nums backdrop-blur-sm pointer-events-none">
-          {frame.metrics.fps} FPS · {frame.metrics.latencyMs}ms
-        </div>
+        {(modelLoading || preindexProgress !== null) && (
+          <div className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md bg-[#080B12]/85 border border-white/[0.1] text-xs text-slate-200 pointer-events-none">
+            {preindexProgress !== null
+              ? `Indexing… ${preindexProgress}%`
+              : 'Loading models…'}
+          </div>
+        )}
       </div>
 
       {/* Overlay Controls Bar */}
