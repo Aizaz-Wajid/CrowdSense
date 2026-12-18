@@ -12,7 +12,7 @@ export type ProductContext = 's4' | 'marketing' | 'edusphere';
 
 export type CameraSourceMode = 'demo' | 'webcam' | 'video';
 
-export type NavTab = 'live' | 'reports';
+export type NavTab = 'live' | 'reports' | 'upscaler';
 
 export interface HeadPose {
   /** Pitch in degrees (-45 to +45) */
@@ -128,6 +128,7 @@ export interface SessionRecord {
   idSwitches: number;
   qualityGatedPct: number;
   dominantExpression: ExpressionClass;
+  expressionShare?: Partial<Record<ExpressionClass, number>>;
   notes: string;
   trend: MoodTrendPoint[];
 }
