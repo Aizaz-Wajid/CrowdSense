@@ -59,49 +59,81 @@ function mapFaceApiExpression(
   expressions: faceapi.FaceExpressions,
   pts?: faceapi.Point[]
 ): { expression: ExpressionClass; confidence: number } {
-  // Geometric mouth-corner droop cue from 68 landmarks (scale-normalized by eye distance)
   let mouthDroop = 0;
-  if (pts && pts.length >= 58) {
+  let mouthOpen = 0;
+  let mouthWidth = 0.75;
+  let browHeight = 0.29;
+  let innerBrowGap = 0.30;
+  let lipToNose = 0.22;
+
+  if (pts && pts.length >= 68) {
     const leftEye = pts[36];
     const rightEye = pts[45];
     const eyeDist = Math.max(4, Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y));
+
     const cornerAvgY = (pts[48].y + pts[54].y) / 2;
     const lipMidY = (pts[51].y + pts[57].y) / 2;
-    // Positive value => mouth corners sit lower than lip center (frown/sad)
     mouthDroop = (cornerAvgY - lipMidY) / eyeDist;
+    mouthOpen = Math.abs(pts[66].y - pts[62].y) / eyeDist;
+    mouthWidth = Math.hypot(pts[54].x - pts[48].x, pts[54].y - pts[48].y) / eyeDist;
+
+    const leftBrowY = (pts[19].y + pts[20].y) / 2;
+    const rightBrowY = (pts[23].y + pts[24].y) / 2;
+    const leftEyeTopY = pts[37].y;
+    const rightEyeTopY = pts[44].y;
+    browHeight = ((leftEyeTopY - leftBrowY) + (rightEyeTopY - rightBrowY)) / (2 * eyeDist);
+    innerBrowGap = Math.abs(pts[22].x - pts[21].x) / eyeDist;
+    lipToNose = (pts[51].y - pts[33].y) / eyeDist;
   }
 
-  // Calibrate face-api probabilities to counter its strong Neutral baseline bias
-  const isSmiling = expressions.happy > 0.25 && mouthDroop < -0.015;
-  const sadGeomBoost =
-    !isSmiling && mouthDroop > 0.02 ? Math.min(0.35, (mouthDroop - 0.02) * 4.5) : 0;
+  const isSmiling = expressions.happy > 0.22 && mouthDroop < -0.012;
 
+  // Geometric boosts calibrated for 68-point landmarks
+  const happyGeom =
+    mouthDroop < -0.02 && mouthWidth > 0.80 ? Math.min(0.32, (-mouthDroop - 0.02) * 3.5) : 0;
+  const sadGeom =
+    !isSmiling && mouthDroop > 0.02 ? Math.min(0.38, (mouthDroop - 0.02) * 4.8) : 0;
+  const angryGeom =
+    !isSmiling && (browHeight < 0.24 || innerBrowGap < 0.25)
+      ? Math.min(0.35, (browHeight < 0.24 ? (0.24 - browHeight) * 3.2 : 0) + (innerBrowGap < 0.25 ? (0.25 - innerBrowGap) * 2.5 : 0))
+      : 0;
+  const surprisedGeom =
+    mouthOpen > 0.17 || browHeight > 0.36
+      ? Math.min(0.38, Math.max(0, mouthOpen - 0.15) * 1.8 + Math.max(0, browHeight - 0.34) * 2.2)
+      : 0;
+  const fearGeom =
+    !isSmiling && browHeight > 0.33 && mouthOpen > 0.07 && mouthOpen < 0.26
+      ? Math.min(0.30, (browHeight - 0.32) * 2.8)
+      : 0;
+  const disgustGeom =
+    !isSmiling && lipToNose < 0.155
+      ? Math.min(0.32, (0.155 - lipToNose) * 4.2)
+      : 0;
+
+  // Calibrated scores counteracting face-api's Neutral bias and under-predicted minority classes
   const scores: [ExpressionClass, number][] = [
-    ['Happy', expressions.happy * 1.15],
-    ['Neutral', expressions.neutral * 0.82],
-    ['Surprised', expressions.surprised * 1.35],
-    ['Sad', expressions.sad * 2.15 + sadGeomBoost],
-    ['Angry', expressions.angry * 1.4],
-    ['Fear', expressions.fearful * 1.4],
-    ['Disgust', expressions.disgusted * 1.4],
+    ['Happy', expressions.happy * 1.15 + happyGeom],
+    ['Neutral', expressions.neutral * 0.78],
+    ['Surprised', expressions.surprised * 1.45 + surprisedGeom],
+    ['Sad', expressions.sad * 2.2 + sadGeom],
+    ['Angry', expressions.angry * 2.6 + angryGeom],
+    ['Fear', expressions.fearful * 2.8 + fearGeom],
+    ['Disgust', expressions.disgusted * 3.0 + disgustGeom],
   ];
 
   scores.sort((a, b) => b[1] - a[1]);
   const [bestExpr, bestScore] = scores[0];
 
-  // If Sad is close behind Neutral and mouth corners droop, prefer Sad
-  const neutralScore = scores.find((s) => s[0] === 'Neutral')?.[1] ?? 0;
-  const sadScore = scores.find((s) => s[0] === 'Sad')?.[1] ?? 0;
-  if (
-    bestExpr === 'Neutral' &&
-    !isSmiling &&
-    (expressions.sad >= 0.14 || (expressions.sad >= 0.08 && mouthDroop > 0.035)) &&
-    sadScore >= neutralScore * 0.72
-  ) {
-    return {
-      expression: 'Sad',
-      confidence: Number(Math.max(0.56, Math.min(0.95, sadScore)).toFixed(2)),
-    };
+  // Tie-breaker: if Neutral barely edges out an active non-neutral expression, prefer the expression
+  if (bestExpr === 'Neutral' && !isSmiling) {
+    const neutralScore = scores[0][1];
+    const runnerUp = scores[1];
+    if (runnerUp && runnerUp[1] >= neutralScore * 0.72 && runnerUp[1] >= 0.28) {
+      return {
+        expression: runnerUp[0],
+        confidence: Number(Math.max(0.55, Math.min(0.95, runnerUp[1])).toFixed(2)),
+      };
+    }
   }
 
   return {
