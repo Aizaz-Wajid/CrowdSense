@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+*.db-journal
+
+# Environment & IDE
+.env
+.env.local
+.vscode/
+.DS_Store
