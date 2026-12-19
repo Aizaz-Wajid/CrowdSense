@@ -25,10 +25,10 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ metrics, context }) => {
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <SurfaceCard className="p-4">
+      <SurfaceCard tilt className="p-4 animate-pop-in stagger-1 group">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-slate-500">Active Faces</span>
-          <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
             <Users className="w-4 h-4" />
           </div>
         </div>
@@ -43,10 +43,10 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ metrics, context }) => {
         </div>
       </SurfaceCard>
 
-      <SurfaceCard className="p-4">
+      <SurfaceCard tilt className="p-4 animate-pop-in stagger-2 group">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-slate-500">Attention</span>
-          <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300">
             <Eye className="w-4 h-4" />
           </div>
         </div>
@@ -60,10 +60,10 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ metrics, context }) => {
         </div>
       </SurfaceCard>
 
-      <SurfaceCard className="p-4">
+      <SurfaceCard tilt className="p-4 animate-pop-in stagger-3 group">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-slate-500">Engagement</span>
-          <div className="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center">
+          <div className="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
             <Gauge className="w-4 h-4" />
           </div>
         </div>
@@ -81,11 +81,11 @@ export const KpiStrip: React.FC<KpiStripProps> = ({ metrics, context }) => {
         </div>
       </SurfaceCard>
 
-      <SurfaceCard className="p-4">
+      <SurfaceCard tilt className="p-4 animate-pop-in stagger-4 group">
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-slate-500">Mood Valence</span>
           <div
-            className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+            className={`w-7 h-7 rounded-lg flex items-center justify-center group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300 ${
               valencePositive
                 ? 'bg-emerald-50 text-emerald-600'
                 : 'bg-rose-50 text-rose-600'

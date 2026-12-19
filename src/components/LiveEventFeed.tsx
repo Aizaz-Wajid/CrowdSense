@@ -47,7 +47,7 @@ export const LiveEventFeed: React.FC<LiveEventFeedProps> = ({ alerts, tracks }) 
               No events yet.
             </div>
           ) : (
-            alerts.map((evt) => {
+            alerts.map((evt, idx) => {
               const cardStyle =
                 evt.severity === 'critical'
                   ? 'border-l-rose-500 bg-rose-50/60 border-rose-100'
@@ -57,7 +57,9 @@ export const LiveEventFeed: React.FC<LiveEventFeedProps> = ({ alerts, tracks }) 
               return (
                 <div
                   key={evt.id}
-                  className={`rounded-lg border border-l-[3px] p-3 text-xs ${cardStyle}`}
+                  className={`rounded-lg border border-l-[3px] p-3 text-xs transition-all duration-200 hover:translate-x-0.5 ${cardStyle} ${
+                    idx === 0 ? 'animate-slide-pop' : ''
+                  }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="font-semibold text-slate-800">{evt.category}</span>

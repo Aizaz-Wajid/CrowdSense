@@ -47,8 +47,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         {/* Brand + Tabs */}
         <div className="flex items-center gap-8">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-sm">
+          <div className="flex items-center gap-2.5 group">
+            <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 via-sky-500 to-violet-500 bg-[length:200%_200%] animate-gradient-x flex items-center justify-center text-white shadow-sm group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
               <ScanFace className="w-4 h-4" />
             </div>
             <span className="font-semibold text-slate-900 text-sm tracking-tight">
@@ -63,9 +63,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 active:scale-95 ${
                     active
-                      ? 'bg-indigo-50 text-indigo-700'
+                      ? 'bg-indigo-50 text-indigo-700 shadow-sm'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
                   }`}
                 >
@@ -93,9 +93,12 @@ export const TopBar: React.FC<TopBarProps> = ({
           {sessionActive ? (
             <button
               onClick={onEndSession}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 active:scale-95 transition-all"
             >
-              <Square className="w-3 h-3 fill-current" />
+              <span className="relative flex h-2 w-2">
+                <span className="animate-radar-ping absolute inline-flex h-full w-full rounded-full bg-rose-500" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-600" />
+              </span>
               <span>End Session</span>
               <span className="font-mono text-[11px] opacity-85">
                 {formatDuration(sessionSeconds)}
@@ -104,7 +107,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           ) : (
             <button
               onClick={onStartSession}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-indigo-600 to-sky-500 hover:from-indigo-500 hover:to-sky-400 text-white shadow-sm transition-all"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-indigo-600 via-sky-500 to-indigo-600 bg-[length:200%_200%] animate-gradient-x hover:shadow-md hover:-translate-y-0.5 active:scale-95 text-white shadow-sm transition-all"
             >
               <CircleDot className="w-3.5 h-3.5" />
               <span>Start Session</span>

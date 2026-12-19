@@ -417,6 +417,15 @@ export const VideoCanvasOverlay: React.FC<VideoCanvasOverlayProps> = ({
           className="relative z-10 w-full h-full pointer-events-none"
         />
 
+        {/* Animated Scan Wave & Corner Brackets */}
+        <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+          <div className="absolute inset-x-0 h-14 bg-gradient-to-b from-sky-400/0 via-sky-400/15 to-sky-400/0 animate-scan-wave" />
+          <span className="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-sky-400/50 rounded-tl" />
+          <span className="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-sky-400/50 rounded-tr" />
+          <span className="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-sky-400/50 rounded-bl" />
+          <span className="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-sky-400/50 rounded-br" />
+        </div>
+
         {modelLoading && (
           <div className="absolute top-3 left-3 z-20 px-2.5 py-1 rounded-md bg-[#080B12]/85 border border-white/[0.1] text-xs text-slate-200 pointer-events-none">
             Loading models…
